@@ -1258,6 +1258,8 @@
           pageWrapper.style.display = 'flex';
           pageWrapper.style.justifyContent = 'center';
           pageWrapper.style.alignItems = 'center';
+          pageWrapper.style.width = (840 * scale) + 'px';
+          pageWrapper.style.minHeight = Math.round(840 * 1.414 * scale) + 'px';
 
           const pageImg = document.createElement('img');
           pageImg.id = `page-img-${num}`;
@@ -1287,11 +1289,28 @@
           pageNumberObserver.observe(pageWrapper);
           lazyLoadObserver.observe(pageWrapper);
 
-          // Adjust watermark dimensions on load
+          // Adjust watermark dimensions on load & clear placeholder height
           pageImg.onload = function() {
             if (sessionId !== renderSessionId) return;
+            pageWrapper.style.minHeight = '';
+            pageWrapper.style.width = 'fit-content';
             pageWatermark.style.width = pageImg.clientWidth + 'px';
             pageWatermark.style.height = pageImg.clientHeight + 'px';
+          };
+
+          // Retry loading image on transient CDN/network failures
+          let retryCount = 0;
+          const maxRetries = 3;
+          pageImg.onerror = function() {
+            if (sessionId !== renderSessionId) return;
+            if (retryCount < maxRetries) {
+              retryCount++;
+              setTimeout(() => {
+                if (sessionId !== renderSessionId) return;
+                const sep = pageUrl.includes('?') ? '&' : '?';
+                pageImg.src = `${pageUrl}${sep}retry=${retryCount}&t=${Date.now()}`;
+              }, retryCount * 1000);
+            }
           };
 
           // Set source data path to be picked up by lazy loader
