@@ -839,6 +839,14 @@
               <span class="step-desc">Thỏa thuận nâng cấp</span>
             </div>
           </div>
+
+          <div class="step-item" data-doc="cr2" id="step-cr2">
+            <div class="step-badge">10</div>
+            <div class="step-content">
+              <span class="step-title">10. CR-02</span>
+              <span class="step-desc">Thỏa thuận nâng cấp 02</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -948,7 +956,7 @@
   <script>
     (function() {
       // Configuration & State
-      const DOC_ORDER = ['proposal', 'srs', 'qna', 'ats', 'payment', 'contract', 'config', 'email', 'cr'];
+      const DOC_ORDER = ['proposal', 'srs', 'qna', 'ats', 'payment', 'contract', 'config', 'email', 'cr', 'cr2'];
       let currentDoc = 'proposal';
       let pdfDoc = null;
       let pageNum = 1;

@@ -14,6 +14,7 @@ class DocumentController extends Controller
     'config' => 'CONFIG_LMS_KOREAN_MS_B_2026_V1.0.pdf',
     'email' => 'EMAIL_LMS_KOREAN_MS_B_2026_V1.3.pdf',
     'cr' => 'CR_LMS_KOREAN_MS_B_2026_V1.0.pdf',
+    'cr2' => 'CR-02_LMS_KOREAN_MS_B_2026_V1.0.pdf',
   ];
 
   private const OBFUSCATED_DOCS = [
@@ -26,6 +27,7 @@ class DocumentController extends Controller
     'config' => 'config_6e2a9b3f.dat',
     'email' => 'email_2d7f8c1b.dat',
     'cr' => 'cr_9f4e2d8a.dat',
+    'cr2' => 'cr2_3c7a1f5e.dat',
   ];
 
   private function getBlockedDevicesPath(): string
@@ -105,6 +107,7 @@ class DocumentController extends Controller
       'config' => 10,
       'email' => 4,
       'cr' => 6,
+      'cr2' => 9,
     ];
 
     if (!array_key_exists($docKey, $pageCounts)) {

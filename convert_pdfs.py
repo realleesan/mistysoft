@@ -11,6 +11,7 @@ DOCS = {
     'config': 'CONFIG_LMS_KOREAN_MS_B_2026_V1.0.pdf',
     'email': 'EMAIL_LMS_KOREAN_MS_B_2026_V1.3.pdf',
     'cr': 'CR_LMS_KOREAN_MS_B_2026_V1.0.pdf',
+    'cr2': 'CR-02_LMS_KOREAN_MS_B_2026_V1.0.pdf',
 }
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
