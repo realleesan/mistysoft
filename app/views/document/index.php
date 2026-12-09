@@ -1019,7 +1019,7 @@
         });
       }, {
         root: viewport,
-        rootMargin: '600px 0px 600px 0px', // Pre-load pages 600px ahead for seamless scroll
+        rootMargin: '300px 0px 300px 0px', // Pre-load pages 300px ahead without bursting connections
         threshold: 0.01
       });
 
@@ -1250,12 +1250,27 @@
           });
       }
 
+      function buildImageSources(primaryUrl) {
+        const sources = [primaryUrl];
+        const jsdMatch = primaryUrl.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/);
+        if (jsdMatch) {
+          const [, owner, repo, branch, filePath] = jsdMatch;
+          sources.push(`https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${filePath}`);
+          const localPath = '/' + filePath.replace(/^public\//, '');
+          sources.push(localPath);
+        }
+        return sources;
+      }
+
       // 5. Parallel Page Rendering using JS-based Lazy Loading
       function renderPages(sessionId) {
         if (sessionId !== renderSessionId) return;
         
         pdfDoc.pages.forEach((pageUrl, index) => {
           const num = index + 1;
+          const sources = buildImageSources(pageUrl);
+          let sourceIndex = 0;
+          let jsdRetry = 0;
           
           // Create page wrapper card
           const pageWrapper = document.createElement('div');
@@ -1300,29 +1315,56 @@
           // Adjust watermark dimensions on load & clear placeholder height
           pageImg.onload = function() {
             if (sessionId !== renderSessionId) return;
+            const errBox = pageWrapper.querySelector('.page-error-box');
+            if (errBox) errBox.remove();
+            pageImg.style.display = 'block';
             pageWrapper.style.minHeight = '';
             pageWrapper.style.width = 'fit-content';
             pageWatermark.style.width = pageImg.clientWidth + 'px';
             pageWatermark.style.height = pageImg.clientHeight + 'px';
           };
 
-          // Retry loading image on transient CDN/network failures
-          let retryCount = 0;
-          const maxRetries = 3;
+          // Multi-tier fallback: jsDelivr (1 retry) -> raw.githubusercontent.com -> local server -> manual retry button
           pageImg.onerror = function() {
             if (sessionId !== renderSessionId) return;
-            if (retryCount < maxRetries) {
-              retryCount++;
+            if (sourceIndex === 0 && jsdRetry < 1) {
+              jsdRetry++;
               setTimeout(() => {
                 if (sessionId !== renderSessionId) return;
-                const sep = pageUrl.includes('?') ? '&' : '?';
-                pageImg.src = `${pageUrl}${sep}retry=${retryCount}&t=${Date.now()}`;
-              }, retryCount * 1000);
+                pageImg.src = sources[0];
+              }, 800);
+              return;
+            }
+            if (sourceIndex < sources.length - 1) {
+              sourceIndex++;
+              pageImg.src = sources[sourceIndex];
+              return;
+            }
+            // All sources failed: show manual retry button
+            if (!pageWrapper.querySelector('.page-error-box')) {
+              pageImg.style.display = 'none';
+              const errBox = document.createElement('div');
+              errBox.className = 'page-error-box';
+              errBox.style.cssText = 'position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;color:var(--text-muted);font-size:13px;';
+              errBox.innerHTML = `<span>Không thể tải trang ${num}</span>`;
+              const retryBtn = document.createElement('button');
+              retryBtn.type = 'button';
+              retryBtn.className = 'btn btn-primary';
+              retryBtn.textContent = 'Tải lại trang này';
+              retryBtn.onclick = function() {
+                errBox.remove();
+                sourceIndex = 0;
+                jsdRetry = 0;
+                pageImg.style.display = 'block';
+                pageImg.src = sources[0];
+              };
+              errBox.appendChild(retryBtn);
+              pageWrapper.appendChild(errBox);
             }
           };
 
           // Set source data path to be picked up by lazy loader
-          pageImg.setAttribute('data-src', pageUrl);
+          pageImg.setAttribute('data-src', sources[0]);
         });
 
         updateNavigationButtons();
