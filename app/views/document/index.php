@@ -1,3 +1,4 @@
+<?php $securityEnabled = $securityEnabled ?? true; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -30,8 +31,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+<?php if ($securityEnabled): ?>
       user-select: none;
       -webkit-user-drag: none;
+<?php endif; ?>
     }
 
     body {
@@ -44,6 +47,7 @@
       flex-direction: column;
     }
 
+<?php if ($securityEnabled): ?>
     /* Prevent selection of elements */
     body, html, canvas, div, span, button, a {
       -webkit-user-select: none !important;
@@ -61,6 +65,7 @@
         display: none !important;
       }
     }
+<?php endif; ?>
 
     /* Top Header */
     .header {
@@ -752,8 +757,8 @@
     </div>
 
     <div class="security-status">
-      <div class="status-dot"></div>
-      <span>Kết nối được bảo vệ</span>
+      <div class="status-dot"<?= $securityEnabled ? '' : ' style="background-color: #f59e0b; box-shadow: 0 0 10px #f59e0b;"' ?>></div>
+      <span><?= $securityEnabled ? 'Kết nối được bảo vệ' : 'Bảo mật tạm tắt' ?></span>
     </div>
   </header>
 
@@ -964,6 +969,7 @@
   <script>
     (function() {
       // Configuration & State
+      const SECURITY_ENABLED = <?= json_encode((bool) $securityEnabled) ?>;
       const DOC_ORDER = ['proposal', 'srs', 'qna', 'ats', 'payment', 'contract', 'config', 'email', 'cr', 'cr2', 'ats-detail-2'];
       let currentDoc = 'proposal';
       let pdfDoc = null;
@@ -1091,6 +1097,7 @@
         });
       }
 
+      if (SECURITY_ENABLED) {
       // Hook Security events
       // A. Right click
       document.addEventListener('contextmenu', function(e) {
@@ -1185,6 +1192,7 @@
         e.preventDefault();
         reportViolation('In tài liệu (System Print)');
       });
+      }
 
 
       // 4. Image-based Document Loader
@@ -1294,17 +1302,19 @@
 
           // Watermark Overlay
           const pageWatermark = document.createElement('div');
-          pageWatermark.className = 'watermark-overlay';
-          
-          const ip = <?= json_encode($ip) ?>;
-          const text = `CONFIDENTIAL // MISTYSOFT // IP: ${ip}`;
-          for (let i = 0; i < 24; i++) {
-            const div = document.createElement('div');
-            div.className = 'watermark-text';
-            div.textContent = text;
-            pageWatermark.appendChild(div);
+          if (SECURITY_ENABLED) {
+            pageWatermark.className = 'watermark-overlay';
+            
+            const ip = <?= json_encode($ip) ?>;
+            const text = `CONFIDENTIAL // MISTYSOFT // IP: ${ip}`;
+            for (let i = 0; i < 24; i++) {
+              const div = document.createElement('div');
+              div.className = 'watermark-text';
+              div.textContent = text;
+              pageWatermark.appendChild(div);
+            }
+            pageWrapper.appendChild(pageWatermark);
           }
-          pageWrapper.appendChild(pageWatermark);
 
           pagesContainer.appendChild(pageWrapper);
           

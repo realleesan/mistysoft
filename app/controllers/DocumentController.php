@@ -32,6 +32,11 @@ class DocumentController extends Controller
     'ats-detail-2' => 'ats_detail_2_7a9e4c2b.dat',
   ];
 
+  private function isSecurityEnabled(): bool
+  {
+    return (bool) config('app.document_security', true);
+  }
+
   private function getBlockedDevicesPath(): string
   {
     return STORAGE_PATH . '/logs/blocked_devices.json';
@@ -39,6 +44,9 @@ class DocumentController extends Controller
 
   private function isBlocked(): bool
   {
+    if (!$this->isSecurityEnabled()) {
+      return false;
+    }
     $ip = $this->getClientIp();
     $path = $this->getBlockedDevicesPath();
     if (!file_exists($path)) {
@@ -86,7 +94,8 @@ class DocumentController extends Controller
 
     $this->view('document/index', [
       'title' => 'Tài liệu dự án - MistySoft',
-      'ip' => $this->getClientIp()
+      'ip' => $this->getClientIp(),
+      'securityEnabled' => $this->isSecurityEnabled()
     ], null);
   }
 
@@ -136,6 +145,17 @@ class DocumentController extends Controller
 
   public function reportViolation(): void
   {
+    if (!$this->isSecurityEnabled()) {
+      json_response([
+        'success' => true,
+        'violations' => 0,
+        'blocked' => false,
+        'blocked_until' => 0,
+        'remaining' => 0
+      ]);
+      return;
+    }
+
     $ip = $this->getClientIp();
     $path = $this->getBlockedDevicesPath();
     $dir = dirname($path);
