@@ -847,6 +847,14 @@
               <span class="step-desc">Thỏa thuận nâng cấp 02</span>
             </div>
           </div>
+
+          <div class="step-item" data-doc="ats-detail-2" id="step-ats-detail-2">
+            <div class="step-badge">11</div>
+            <div class="step-content">
+              <span class="step-title">11. ATS Detail 02</span>
+              <span class="step-desc">Kế hoạch kiểm thử chi tiết 02</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -956,7 +964,7 @@
   <script>
     (function() {
       // Configuration & State
-      const DOC_ORDER = ['proposal', 'srs', 'qna', 'ats', 'payment', 'contract', 'config', 'email', 'cr', 'cr2'];
+      const DOC_ORDER = ['proposal', 'srs', 'qna', 'ats', 'payment', 'contract', 'config', 'email', 'cr', 'cr2', 'ats-detail-2'];
       let currentDoc = 'proposal';
       let pdfDoc = null;
       let pageNum = 1;
