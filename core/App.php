@@ -104,10 +104,16 @@ class App
     $this->router->post('/api/v1/contact', 'ContactController@apiStore');
     $this->router->get('/api/v1/cache/clear', 'HomeController@clearCache');
 
-    // Document routes
-    $this->router->get('/document', 'DocumentController@index');
-    $this->router->get('/api/v1/document/load', 'DocumentController@stream');
-    $this->router->post('/api/v1/document/report-violation', 'DocumentController@reportViolation');
+    // Document routes (toggle via DOCUMENT_ENABLED in .env)
+    $docEnabledRaw = $_ENV['DOCUMENT_ENABLED'] ?? getenv('DOCUMENT_ENABLED');
+    $docEnabled = $docEnabledRaw === false ? true : filter_var($docEnabledRaw, FILTER_VALIDATE_BOOLEAN);
+    if ($docEnabled) {
+      $this->router->get('/document', 'DocumentController@index');
+      $this->router->get('/api/v1/document/load', 'DocumentController@stream');
+      $this->router->post('/api/v1/document/report-violation', 'DocumentController@reportViolation');
+    } else {
+      $this->router->get('/document', 'HomeController@comingSoon');
+    }
 
 
     // Interview routes
